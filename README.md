@@ -46,7 +46,7 @@ If no release is published yet, the disk image is not available for download.
 
 ### 1. Create two additional virtual disks
 
-Open Command Prompt in the folder containing `os.img` and run these commands once:
+Open PowerShell in the folder containing `os.img` and run these commands once:
 
 ```bat
 "C:\Program Files\qemu\qemu-img.exe" create -f raw data1.img 1G
@@ -78,8 +78,6 @@ Adjust the QEMU executable paths if QEMU is installed elsewhere. Click inside th
 
 - `screenshots/` — screenshots from the running OS.
 - `docs/installation.md` — QEMU setup notes.
-- `docs/features.md` — feature overview.
-- `docs/known-issues.md` — verified limitations and bugs.
 
 ## Feedback
 
