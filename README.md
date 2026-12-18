@@ -1,94 +1,194 @@
 # REX OS
 
-A hobby operating system for x86 (32-bit), written from scratch in C and NASM assembly. REX OS includes its own bootloader, kernel, filesystem driver, graphical desktop and built-in applications.
+A hobby operating system for x86 (32-bit), written from scratch in C and NASM assembly. It includes its own bootloader, kernel, filesystem driver, graphical desktop, and apps.
 
-> **Status:** Early hobby project (v0.1). It runs in QEMU. It is not an installer and is not intended for real hardware.
+> **Status:** Early hobby project (v0.1). REX OS runs in an emulator (QEMU). It is **not an installer** and is not intended for real hardware.
 >
-> **Source code:** This repository distributes the ready-to-run disk image only. Source code is not included.
-
-## Screenshots
-
-Add genuine screenshots captured from REX OS in QEMU to `screenshots/`, then uncomment the links.
-
-
-![REX OS desktop](screenshots/desktop.png)
-![REX OS settings](screenshots/settings.png)
-
-
+> **Source code:** Closed. This release provides a ready-to-run disk image.
 
 ## Features
 
-- **Bootloader and kernel:** Two-stage bootloader, protected mode, paging, memory manager, kernel heap and multitasking with user-mode ELF programs.
-- **Graphical desktop:** Window manager, taskbar, start menu, desktop icons with drag and drop, context menus, lock screen and sign-in.
-- **Wallpapers:** Choose an image or a plain colour in Settings.
-- **Settings app:** Resolution, display scale, refresh rate, wallpaper, 12/24-hour clock, light/dark theme, network status and accounts.
-- **Built-in apps:** File Explorer, Terminal, Notepad, Task Manager, Device Manager, Network Manager, Account Manager, App Manager, Database Viewer and About.
-- **Filesystem:** FAT32 with long file names on a 1 GB system disk, plus extra drives and USB storage.
-- **Hardware support:** PCI, ACPI, IDE, USB (xHCI, keyboard, mouse and mass storage) and RTL8139 network card.
-- **Networking with TLS:** Encrypted connections using [BearSSL](https://bearssl.org/) (MIT licence).
-- **Accounts and permissions:** User accounts with passwords, per-user home folders and a permission system.
+- **Own bootloader and kernel:** Two-stage bootloader, protected mode, paging, memory manager, kernel heap, and multitasking with user-mode programs (ELF).
+- **Graphical desktop:** Window manager, taskbar and Start menu, desktop icons with drag and drop, right-click menus, lock screen, and sign-in.
+- **Wallpapers:** Choose a picture or a plain colour in Settings.
+- **Settings app:** Resolution, display scale, refresh rate, wallpaper, 12/24-hour clock, light/dark theme, network status, and accounts.
+- **Built-in apps:** File Explorer, Terminal, Notepad, Task Manager, Device Manager, Network Manager, Account Manager, App Manager, Database Viewer, and About.
+- **Filesystem:** FAT32 with long file names, a 1 GB system disk, extra drives, and USB storage.
+- **Hardware support:** PCI, ACPI, IDE, USB (xHCI, keyboard, mouse, and mass storage), and RTL8139 network card.
+- **Networking with TLS:** Network stack with encrypted connections using [BearSSL](https://bearssl.org/) (MIT licence).
+- **Accounts and permissions:** Users with passwords, per-user home folders, and a permission system.
 
 ## Download
 
-1. Open the repository's **Releases** page.
-2. Download `rex_os_image.zip` from the `REX OS v0.1` release.
-3. Extract the ZIP. It should contain `os.img` and release instructions.
+Download `rex_os_image.zip` from the **[Releases](../../releases)** page and extract it. The archive contains `os.img`, the REX OS system disk.
 
-If no release is published yet, the disk image is not available for download.
+## Requirements
 
-## Run REX OS on Windows using QEMU
+- Windows 10 or Windows 11 (64-bit).
+- QEMU for Windows, including `qemu-img.exe` and `qemu-system-i386.exe`.
+- At least 512 MB of RAM available for the virtual machine.
+- About 3 GB of free disk space for the images. The disk images are mostly empty.
 
-### Requirements
+## Install QEMU on Windows
 
-- Windows PC with QEMU installed.
-- At least 512 MB RAM available for the virtual machine.
-- Approximately 3 GB free disk space for the disk images.
+You can install QEMU using **WinGet** (recommended if it is available) or the **official Windows installer**.
 
-### 1. Create two additional virtual disks
+### Option A: Install with WinGet
 
-Open PowerShell in the folder containing `os.img` and run these commands once:
+1. Open PowerShell or Windows Terminal.
+2. Check that WinGet is available:
 
-```bat
-"C:\Program Files\qemu\qemu-img.exe" create -f raw data1.img 1G
-"C:\Program Files\qemu\qemu-img.exe" create -f raw data2.img 1G
+   ```powershell
+   winget --version
+   ```
+
+3. Install QEMU using its exact package ID:
+
+   ```powershell
+   winget install --id SoftwareFreedomConservancy.QEMU -e
+   ```
+
+4. Follow any prompts and wait for the installation to finish.
+
+If Windows says `winget` is not recognized, install or update **App Installer** from the Microsoft Store, then open a new terminal and try again. You can also use Option B below.
+
+### Option B: Install with the official Windows installer
+
+1. Open the **[official QEMU download page](https://www.qemu.org/download/#windows)**.
+2. Under **Windows**, follow the link to a Windows installer. The QEMU download page identifies the Windows installer builds provided by Stefan Weil.
+3. Download the installer suitable for your Windows system and run it.
+4. Follow the setup wizard. Keep the default installation folder if possible:
+   `C:\Program Files\qemu`
+5. Finish the installation.
+
+### Verify the installation in PowerShell
+
+Open a **new PowerShell window** and run:
+
+```powershell
+Test-Path "C:\Program Files\qemu\qemu-img.exe"
+Test-Path "C:\Program Files\qemu\qemu-system-i386.exe"
 ```
 
-### 2. Start REX OS
+Both commands should return `True`.
 
-```bat
-"C:\Program Files\qemu\qemu-system-i386.exe" -m 512M -rtc base=localtime ^
-  -vga std -global VGA.vgamem_mb=32 ^
-  -drive format=raw,file=os.img,if=ide,index=0,media=disk ^
-  -drive format=raw,file=data1.img,if=ide,index=1,media=disk ^
-  -drive format=raw,file=data2.img,if=ide,index=2,media=disk ^
-  -device qemu-xhci,id=xhci -device usb-kbd -device usb-mouse ^
-  -netdev user,id=net0 -device rtl8139,netdev=net0
+Check the program versions:
+
+```powershell
+& "C:\Program Files\qemu\qemu-img.exe" --version
+& "C:\Program Files\qemu\qemu-system-i386.exe" --version
 ```
 
-Adjust the QEMU executable paths if QEMU is installed elsewhere. Click inside the QEMU window to capture the mouse; press **Ctrl + Alt + G** to release it.
+If your QEMU installation is in a different folder, replace `C:\Program Files\qemu` in the commands below with your actual installation path.
 
-### Notes
+## Run REX OS (Windows PowerShell 5.1)
 
-- Files and settings are saved inside `os.img`. Keep an untouched backup if you want to start fresh.
-- `data1.img` and `data2.img` are additional writable disks.
-- REX OS is experimental. Expect rough edges, incomplete features and occasional crashes.
-- Do not use it for important data.
+### 1. Extract the release
 
-## Repository contents
+Extract `rex_os_image.zip`. Open PowerShell in the extracted folder—the folder containing `os.img`.
 
-- `screenshots/` — screenshots from the running OS.
-- `docs/installation.md` — QEMU setup notes.
+For example:
 
-## Feedback
+```powershell
+Set-Location "$HOME\Downloads\REX-OS-v0.1-Release-Starter"
+```
 
-Please open a GitHub issue and include your QEMU version, host operating system, reproduction steps, expected and actual results, and relevant screenshots or logs.
+Change the path if you extracted the release somewhere else.
 
-## Licence and usage
+Confirm that the system image exists:
 
-REX OS is © Rafi Ahmad. The disk image may be downloaded and run for personal, non-commercial use. Redistribution, reverse engineering and commercial use are not permitted without permission.
+```powershell
+Test-Path ".\os.img"
+```
 
-REX OS includes [BearSSL](https://bearssl.org/), distributed under the MIT licence. Third-party components retain their own licences.
+It should return `True`.
+
+### 2. Create the two extra drives (one time only)
+
+Run these commands from the release folder:
+
+```powershell
+& "C:\Program Files\qemu\qemu-img.exe" create -f raw data1.img 1G
+& "C:\Program Files\qemu\qemu-img.exe" create -f raw data2.img 1G
+```
+
+These commands create two blank 1 GB virtual disks. You only need to create them once. If the files already exist, do not run the commands again unless you intend to replace those disks.
+
+Check that the disk files exist:
+
+```powershell
+Get-Item .\os.img, .\data1.img, .\data2.img
+```
+
+### 3. Start REX OS
+
+Run this PowerShell 5.1-compatible command from the same folder:
+
+```powershell
+$QemuSystem = "C:\Program Files\qemu\qemu-system-i386.exe"
+
+$QemuArgs = @(
+    "-m", "512M",
+    "-rtc", "base=localtime",
+    "-vga", "std",
+    "-global", "VGA.vgamem_mb=32",
+    "-drive", "format=raw,file=os.img,if=ide,index=0,media=disk",
+    "-drive", "format=raw,file=data1.img,if=ide,index=1,media=disk",
+    "-drive", "format=raw,file=data2.img,if=ide,index=2,media=disk",
+    "-device", "qemu-xhci,id=xhci",
+    "-device", "usb-kbd",
+    "-device", "usb-mouse",
+    "-netdev", "user,id=net0",
+    "-device", "rtl8139,netdev=net0"
+)
+
+& $QemuSystem @QemuArgs
+```
+
+This uses PowerShell's call operator (`&`) to run QEMU and an argument array to pass the options safely. It avoids the `Unexpected token 'create'` parser error caused by trying to run a quoted executable path without `&`.
+
+### Optional: Add QEMU to PATH
+
+Adding QEMU to your Windows `PATH` lets you run its tools without typing the full installation path.
+
+1. Open **Start** and search for **Edit the system environment variables**.
+2. Select **Environment Variables**.
+3. Under your user variables, select `Path` and choose **Edit**.
+4. Choose **New** and add:
+   `C:\Program Files\qemu`
+5. Confirm the dialogs and open a new PowerShell window.
+
+You can then check:
+
+```powershell
+qemu-img.exe --version
+qemu-system-i386.exe --version
+```
+
+If you add QEMU to `PATH`, you can also create the disks with:
+
+```powershell
+qemu-img.exe create -f raw data1.img 1G
+qemu-img.exe create -f raw data2.img 1G
+```
+
+## Controls and tips
+
+- Click inside the QEMU window to capture the mouse.
+- Press **Ctrl + Alt + G** to release the mouse.
+- Open **Settings → Personalization** to change the wallpaper, clock, and theme.
+- Open **Settings → Display** to change the resolution, scale, and refresh rate.
+- Your files and settings are saved inside `os.img`. Keep a copy of the original image if you want to start fresh.
+- Keep `os.img`, `data1.img`, and `data2.img` in the same folder when starting REX OS.
+
+This is a hobby project: expect rough edges and the occasional crash. Feedback is welcome; please open an issue.
+
+## Licence
+
+REX OS is © Rafi Ahmad. The disk image may be downloaded and run for personal, non-commercial use. Redistribution, reverse engineering, and commercial use are not permitted without permission.
+
+This release includes [BearSSL](https://bearssl.org/) (MIT licence, © Thomas Pornin).
 
 ## Contact
 
-GitHub: https://github.com/rafi-ahmad
+Rafi Ahmad: [GitHub](https://github.com/rafi-ahmad)
