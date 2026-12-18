@@ -5,6 +5,13 @@ A hobby operating system for x86 (32-bit), written from scratch in C and NASM as
 > **Status:** Early hobby project (v0.1). REX OS runs in an emulator (QEMU). It is **not an installer** and is not intended for real hardware.
 >
 > **Source code:** Closed. This release provides a ready-to-run disk image.
+>
+
+<!-- Add your screenshots to a "screenshots" folder in this repo, then uncomment: -->
+
+![Desktop](screenshots/desktop.png)
+![Settings](screenshots/settings.png)
+
 
 ## Features
 
